@@ -24,10 +24,9 @@ jobs:
 
       - env:
           PRIVATE_REGISTRY: 269888887942.dkr.ecr.eu-west-1.amazonaws.com
-          RUNNER_VERSION: trixie-20261216_021440@sha256:2b5ceaac46f94da61df18bb4e778cfa49544448525b1753d28c5185207e3a263
         run: |
           aws ecr-public get-login-password --region us-east-1 | docker login --username AWS --password-stdin public.ecr.aws/doctolib
           aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin ${PRIVATE_REGISTRY}
           cd neurow
           docker buildx create --use
-          docker buildx build . --platform linux/amd64,linux/arm64 --build-arg BUILDER_IMAGE=${PRIVATE_REGISTRY}/elixir --build-arg RUNNER_IMAGE=${PRIVATE_REGISTRY}/base --build-arg RUNNER_VERSION=${RUNNER_VERSION} --build-arg GIT_COMMIT_SHA1=${{ github.event.pull_request.head.sha || github.event.after || github.sha }} --push -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:${{ github.event.pull_request.head.sha || github.event.after || github.sha }}
+          docker buildx build . --platform linux/amd64,linux/arm64 --build-arg BUILDER_IMAGE=${PRIVATE_REGISTRY}/elixir --build-arg GIT_COMMIT_SHA1=${{ github.event.pull_request.head.sha || github.event.after || github.sha }} --push -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:${{ github.event.pull_request.head.sha || github.event.after || github.sha }}
