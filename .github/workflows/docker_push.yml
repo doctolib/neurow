@@ -22,8 +22,11 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - run: |
+      - env:
+          PRIVATE_REGISTRY: 269888887942.dkr.ecr.eu-west-1.amazonaws.com
+        run: |
           aws ecr-public get-login-password --region us-east-1 | docker login --username AWS --password-stdin public.ecr.aws/doctolib
+          aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin ${PRIVATE_REGISTRY}
           cd neurow
           docker buildx create --use
-          docker buildx build . --platform linux/amd64,linux/arm64 --build-arg GIT_COMMIT_SHA1=${{ github.event.pull_request.head.sha || github.event.after || github.sha }} --push -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:${{ github.event.pull_request.head.sha || github.event.after || github.sha }}
+          docker buildx build . --platform linux/amd64,linux/arm64 --build-arg BUILDER_IMAGE=${PRIVATE_REGISTRY}/elixir --build-arg GIT_COMMIT_SHA1=${{ github.event.pull_request.head.sha || github.event.after || github.sha }} --push -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:latest -t public.ecr.aws/doctolib/neurow:${{ github.event.pull_request.head.sha || github.event.after || github.sha }}
