@@ -31,6 +31,8 @@ defmodule Neurow.IntegrationTest.SseLifecycleTest do
           {"transfer-encoding", "chunked"}
         ])
 
+        assert_initial_ping(response, 1_000)
+
         timeout_sse_event = assert_sse_chunk(response, 4_200)
 
         assert "timeout" == parse_sse_event(timeout_sse_event).event
@@ -66,6 +68,8 @@ defmodule Neurow.IntegrationTest.SseLifecycleTest do
             ]
           )
 
+          assert_initial_ping(response, 1_500)
+
           ping_sse_event = assert_sse_chunk(response, 1_500)
           assert "ping" == parse_sse_event(ping_sse_event).event
         end
@@ -92,6 +96,8 @@ defmodule Neurow.IntegrationTest.SseLifecycleTest do
       Task.async(fn ->
         subscribe(public_api_port, "test_topic", fn response ->
           assert response.status == 200
+
+          assert_initial_ping(response, 1_000)
 
           shutdown_sse_event = assert_sse_chunk(response, 5_000)
 

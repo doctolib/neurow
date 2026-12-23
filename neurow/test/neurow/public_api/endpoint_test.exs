@@ -81,6 +81,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         publish_message("test_issuer1-test_topic1", 1234, "First message")
         publish_message("test_issuer1-other_topic", 1234, "This message is not expected")
@@ -161,6 +162,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_no_more_chunk()
       end)
@@ -182,6 +184,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_no_more_chunk()
       end)
@@ -207,6 +210,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_receive {:chunk, message_id2}
         assert_receive {:chunk, message_id5}
@@ -252,6 +256,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
         assert_no_more_chunk()
       end)
     end
@@ -276,6 +281,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_receive {:chunk, message_id6}
         assert_receive {:chunk, message_id8}
@@ -314,6 +320,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_receive {:chunk, message_id8}
 
@@ -338,6 +345,21 @@ defmodule Neurow.PublicApi.EndpointTest do
   end
 
   describe "SSE lifecycle" do
+    test "a ping event is sent as soon as the client subscribes" do
+      conn =
+        conn(:post, "/v1/subscribe")
+        |> put_req_header(
+          "authorization",
+          "Bearer #{compute_jwt_token_in_req_header_public_api("test_topic1")}"
+        )
+
+      call(Neurow.PublicApi.Endpoint, conn, fn ->
+        assert_receive {:send_chunked, 200}
+        assert_receive {:chunk, body}, 2_000
+        assert_ping_event(body)
+      end)
+    end
+
     test "the client is disconnected after inactivity" do
       override_timeout(500)
 
@@ -366,6 +388,8 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
+
         assert_receive {:chunk, body_1}, 2_000
         event_1 = parse_sse_event(body_1)
 
@@ -388,6 +412,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
 
         assert_receive {:chunk, body}, 5_000
         assert parse_sse_event(body).event == "credentials_expired"
@@ -499,6 +524,8 @@ defmodule Neurow.PublicApi.EndpointTest do
 
       call(Neurow.PublicApi.Endpoint, conn, fn ->
         assert_receive {:send_chunked, 200}
+        assert_initial_ping()
+
         publish_message("test_issuer1-test_topic1", 1234, "A message")
 
         assert_receive {:chunk, first_event}
@@ -522,6 +549,7 @@ defmodule Neurow.PublicApi.EndpointTest do
 
     call(Neurow.PublicApi.Endpoint, conn, fn ->
       assert_receive {:send_chunked, 200}
+      assert_initial_ping()
 
       publish_message("test_issuer1-test_topic1", 1234, "Message")
 

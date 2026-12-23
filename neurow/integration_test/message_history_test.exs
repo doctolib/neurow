@@ -51,6 +51,8 @@ defmodule Neurow.IntegrationTest.MessageHistoryTest do
           {"transfer-encoding", "chunked"}
         ])
 
+        assert_initial_ping(response, 1_000)
+
         assert_no_more_chunk()
       end)
     end
@@ -114,6 +116,8 @@ defmodule Neurow.IntegrationTest.MessageHistoryTest do
             {"transfer-encoding", "chunked"}
           ])
 
+          assert_initial_ping(response, 1_000)
+
           assert_no_more_chunk()
         end,
         "last-event-id": "0"
@@ -138,6 +142,8 @@ defmodule Neurow.IntegrationTest.MessageHistoryTest do
             {"content-type", "text/event-stream"},
             {"transfer-encoding", "chunked"}
           ])
+
+          assert_initial_ping(response, 1_000)
 
           Enum.each(1..5, fn index ->
             sse_event = assert_sse_chunk(response)
@@ -168,6 +174,8 @@ defmodule Neurow.IntegrationTest.MessageHistoryTest do
             {"content-type", "text/event-stream"},
             {"transfer-encoding", "chunked"}
           ])
+
+          assert_initial_ping(response, 1_000)
 
           Enum.each(3..5, fn index ->
             sse_event = assert_sse_chunk(response)
@@ -317,6 +325,8 @@ defmodule Neurow.IntegrationTest.MessageHistoryTest do
           "test_topic",
           fn response ->
             assert response.status == 200
+
+            assert_initial_ping(response, 1_000)
 
             history_payloads =
               Enum.map(1..3, fn _index ->
