@@ -34,6 +34,8 @@ defmodule Neurow.IntegrationTest.MessageBrokeringTest do
             {"transfer-encoding", "chunked"}
           ])
 
+          assert_initial_ping(response, 2_000)
+
           Enum.each(internal_ports, fn internal_port ->
             publish(internal_port, "other_topic", %{
               event: "other_event",
@@ -71,6 +73,8 @@ defmodule Neurow.IntegrationTest.MessageBrokeringTest do
             Task.async(fn ->
               subscribe(public_port, "test_topic", fn response ->
                 assert response.status == 200, "HTTP 200 on public port #{public_port}"
+
+                assert_initial_ping(response, 2_000)
 
                 sse_event =
                   assert_sse_chunk(response, 2_000, "SSE event on public port #{public_port}")
@@ -117,6 +121,8 @@ defmodule Neurow.IntegrationTest.MessageBrokeringTest do
             subscribe(public_port, "test_topic:#{public_port}", fn response ->
               assert response.status == 200, "HTTP 200 on public port #{public_port}"
 
+              assert_initial_ping(response, 2_000)
+
               sse_event =
                 assert_sse_chunk(response, 2_000, "SSE event on public port #{public_port}")
 
@@ -152,6 +158,8 @@ defmodule Neurow.IntegrationTest.MessageBrokeringTest do
         Task.async(fn ->
           subscribe(first_public_port, "test_topic", fn response ->
             assert response.status == 200, "HTTP 200 on public port #{first_public_port}"
+
+            assert_initial_ping(response, 2_000)
 
             first_sse_event =
               assert_sse_chunk(
@@ -213,6 +221,8 @@ defmodule Neurow.IntegrationTest.MessageBrokeringTest do
           Task.async(fn ->
             subscribe(public_port, "test_topic:#{public_port}", fn response ->
               assert response.status == 200, "HTTP 200 on public port #{public_port}"
+
+              assert_initial_ping(response, 2_000)
 
               # Expect to receive a message published on each node
               first_sse_event =

@@ -74,6 +74,7 @@ defmodule Neurow.PublicApi.Endpoint do
 
             conn
             |> send_chunked(200)
+            |> write_chunk("event: ping")
             |> import_history(topic, last_event_id)
             |> loop(timeout_ms, keep_alive_ms, now_ms, now_ms, exp, issuer, 0)
         end

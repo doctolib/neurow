@@ -33,6 +33,10 @@ defmodule SseHelper do
     }
   end
 
+  def assert_ping_event(sse_event_chunk) do
+    assert parse_sse_event(sse_event_chunk) == %{event: "ping"}
+  end
+
   def assert_sse_event(sse_event, expected_event, expected_data, expected_id \\ nil) do
     parsed_event = parse_sse_event(sse_event)
 
@@ -88,6 +92,11 @@ defmodule SseHelper do
       }
     end
 
+    def assert_initial_ping do
+      assert_receive {:chunk, sse_event_chunk}
+      SseHelper.assert_ping_event(sse_event_chunk)
+    end
+
     def assert_no_more_chunk do
       assert_raise(
         ExUnit.AssertionError,
@@ -140,6 +149,12 @@ defmodule SseHelper do
       assert_receive message, timeout, failure_message
       assert {:ok, [data: chunk]} = Req.parse_message(response, message)
       chunk
+    end
+
+    def assert_initial_ping(response, timeout \\ 100) do
+      response
+      |> assert_sse_chunk(timeout)
+      |> SseHelper.assert_ping_event()
     end
 
     @doc """
